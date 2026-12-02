@@ -1,1 +1,3 @@
-test
+modify loganalyticsworkspace.bicep, compare function gr_pie, gr_pie3, gr_pie56, if they are same, then just use one name. modify gr_pie, gr_pie3, gr_pie56, gr_pie_all, count non-zero compliant (output from gr_pie, gr_pie56, gr_pie3) for guardrail 1 to 13 as the total guardrail count, if the count is zero (Not Applicable Items, non-compliant, compliant items) then the guardrail will be not count as the total number. Count complaint guardrails (all items are complaint or non applicable for the guardrail), count non-complaint guardrails (there is at least on non-compliant item for the guardrail), then use these number for the new gr_pie_all function. 
+Create new mandatory compliantce per item ratio bar
+Create plain text message for each guardrail instead to show pie chart, the message include number of mcomplaint andatory items are out of total items
