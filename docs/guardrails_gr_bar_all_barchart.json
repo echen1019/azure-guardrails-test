@@ -1,0 +1,104 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "version": "KqlParameterItem/1.0",
+            "type": 2,
+            "isRequired": true,
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "timeContext": {
+              "durationMs": 7776000000
+            },
+            "typeSettings": {
+              "showDefault": false
+            },
+            "value": null,
+            "id": "eabe1963-9a41-4c38-8963-e9f9f0612bc6",
+            "name": "ReportTime",
+            "label": "Report Time",
+            "query": "GuardrailsCompliance_CL\n| extend ReportTime = tostring(column_ifexists(\"ReportTime_s\", \"\"))\n| where isnotempty(ReportTime)\n| summarize LastSeen = max(TimeGenerated) by ReportTime\n| order by LastSeen desc\n| project value = ReportTime, label = ReportTime, selected = row_number() == 1",
+            "multiSelect": false
+          },
+          {
+            "version": "KqlParameterItem/1.0",
+            "type": 2,
+            "isRequired": true,
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "crossComponentResources": [
+              "value::selected"
+            ],
+            "timeContext": {
+              "durationMs": 7776000000
+            },
+            "typeSettings": {
+              "showDefault": false
+            },
+            "value": null,
+            "id": "089863f9-691c-41e2-a664-e5e6f1fdc0c3",
+            "name": "Required",
+            "label": "Required",
+            "query": "GuardrailsCompliance_CL\n| where tostring(column_ifexists(\"ReportTime_s\", \"\")) == \"{ReportTime:escape}\"\n| extend RequiredValue = tostring(column_ifexists(\"Required_s\", \"\"))\n| where isnotempty(RequiredValue)\n| distinct RequiredValue\n| order by RequiredValue asc\n| project value = RequiredValue, label = RequiredValue, selected = row_number() == 1",
+            "multiSelect": false
+          }
+        ],
+        "style": "above",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "value::selected"
+        ]
+      },
+      "name": "guardrails-parameters"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "gr_bar_all(\"{ReportTime:escape}\", \"{Required:escape}\")\n| project Status, Total = tolong(Total)\n| extend Compliant = iff(Status == \"Compliant Items\", Total, long(null)),\n         NonCompliant = iff(Status == \"Non-compliant Items\", Total, long(null)),\n         NotApplicable = iff(Status == \"Not Applicable Items\", Total, long(null))\n| project Status, Compliant, NonCompliant, NotApplicable\n| render barchart with (kind=stacked)",
+        "size": 0,
+        "title": "Items by Compliance",
+        "timeContext": {
+          "durationMs": 7776000000
+        },
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "crossComponentResources": [
+          "value::selected"
+        ],
+        "visualization": "barchart",
+        "noDataMessage": "No compliance items found for the selected Report Time and Required value.",
+        "chartSettings": {
+          "seriesLabelSettings": [
+            {
+              "seriesName": "Compliant",
+              "label": "Compliant Items",
+              "color": "green"
+            },
+            {
+              "seriesName": "NonCompliant",
+              "label": "Non-compliant Items",
+              "color": "redBright"
+            },
+            {
+              "seriesName": "NotApplicable",
+              "label": "Not Applicable Items",
+              "color": "gray"
+            }
+          ]
+        }
+      },
+      "name": "gr-bar-all-native-chart"
+    }
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
