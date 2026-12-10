@@ -1,0 +1,68 @@
+{
+  "type": 3,
+  "content": {
+    "version": "KqlItem/1.0",
+    "query": "let Results = materialize(\n    gr_bar_all(\"{ReportTime:escape}\", \"{Required:escape}\")\n    | project Status, Total = tolong(Total)\n);\nlet HasData = toscalar(Results | count) > 0;\nResults\n| union (datatable(Status:string, Total:long)\n    [\"Compliant Items\", 0, \"Non-compliant Items\", 0, \"Not Applicable Items\", 0])\n| where HasData\n| summarize Total = sum(Total) by Status\n| extend SortOrder = case(Status == \"Compliant Items\", 1, Status == \"Non-compliant Items\", 2, 3),\n    Compliant = iff(Status == \"Compliant Items\", Total, 0L),\n    NonCompliant = iff(Status == \"Non-compliant Items\", Total, 0L),\n    NotApplicable = iff(Status == \"Not Applicable Items\", Total, 0L)\n| order by SortOrder asc\n| project Status, Total, Compliant, NonCompliant, NotApplicable",
+    "size": 0,
+    "title": "Items by Compliance",
+    "timeContext": {
+      "durationMs": 7776000000
+    },
+    "queryType": 0,
+    "resourceType": "microsoft.operationalinsights/workspaces",
+    "crossComponentResources": [
+      "value::selected"
+    ],
+    "visualization": "table",
+    "noDataMessage": "No compliance items found for the selected Report Time and Required value.",
+    "gridSettings": {
+      "formatters": [
+        {
+          "columnMatch": "Status",
+          "formatter": 1,
+          "formatOptions": {
+            "customColumnWidthSetting": "35%"
+          }
+        },
+        {
+          "columnMatch": "Total",
+          "formatter": 22,
+          "formatOptions": {
+            "compositeBarSettings": {
+              "labelText": "[\"Total\"]",
+              "columnSettings": [
+                {
+                  "columnName": "Compliant",
+                  "color": "green"
+                },
+                {
+                  "columnName": "NonCompliant",
+                  "color": "redBright"
+                },
+                {
+                  "columnName": "NotApplicable",
+                  "color": "gray"
+                }
+              ]
+            },
+            "customColumnWidthSetting": "65%"
+          }
+        },
+        {
+          "columnMatch": "Compliant",
+          "formatter": 5
+        },
+        {
+          "columnMatch": "NonCompliant",
+          "formatter": 5
+        },
+        {
+          "columnMatch": "NotApplicable",
+          "formatter": 5
+        }
+      ],
+      "filter": false
+    }
+  },
+  "name": "gr-bar-all-horizontal-composite"
+}
